@@ -41,7 +41,6 @@ function wipeAndClose(){
   closing=true;
   img.removeAttribute('src');
   document.body.innerHTML='';
-  // a tab opened from a scanner app has a single history entry, so the browser lets the page close it
   try{window.close()}catch(err){}
   setTimeout(function(){location.replace('about:blank')},150);
 }
@@ -52,7 +51,6 @@ if(src){
   root.classList.add('locked');
   document.addEventListener('touchend',enterFS,{passive:true});
   document.addEventListener('click',enterFS);
-  // "back" in fullscreen first exits fullscreen: treat that as closing the viewer
   document.addEventListener('fullscreenchange',function(){if(!isFS())wipeAndClose()});
   document.addEventListener('webkitfullscreenchange',function(){if(!isFS())wipeAndClose()});
   window.addEventListener('pagehide',function(){img.removeAttribute('src')});
