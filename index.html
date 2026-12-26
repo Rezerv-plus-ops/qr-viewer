@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<title>.</title>
+<style>
+*{margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#fff;overscroll-behavior:none}
+html.locked,html.locked body{overflow:hidden;height:100%;touch-action:none}
+img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#close{position:fixed;bottom:20px;right:20px;background:rgba(0,0,0,0.12);color:#555;border:none;border-radius:50%;width:44px;height:44px;font-size:20px;z-index:10}
+</style>
+</head>
+<body>
+<img id="img" draggable="false">
+<button id="close">✕</button>
+<script>
+var src=new URLSearchParams(location.search).get('img');
+var root=document.documentElement;
+var img=document.getElementById('img');
+var closeBtn=document.getElementById('close');
+
+function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+
+function enterFS(e){
+  if(e && e.target===closeBtn) return;
+  if(isFS()) return;
+  var rfs=root.requestFullscreen||root.webkitRequestFullscreen;
+  var p=null;
+  if(rfs){try{p=rfs.call(root,{navigationUI:'hide'})}catch(err){}}
+  root.classList.remove('locked');
+  if(p&&p.catch)p.catch(function(){root.classList.remove('locked')});
+}
+
+var closing=false;
+function wipeAndClose(){
+  if(closing) return;
+  closing=true;
+  img.removeAttribute('src');
+  document.body.innerHTML='';
+  // a tab opened from a scanner app has a single history entry, so the browser lets the page close it
+  try{window.close()}catch(err){}
+  setTimeout(function(){location.replace('about:blank')},150);
+}
+
+if(src){
+  history.replaceState(null,'',location.pathname);
+  img.src=src;
+  root.classList.add('locked');
+  document.addEventListener('touchend',enterFS,{passive:true});
+  document.addEventListener('click',enterFS);
+  // "back" in fullscreen first exits fullscreen: treat that as closing the viewer
+  document.addEventListener('fullscreenchange',function(){if(!isFS())wipeAndClose()});
+  document.addEventListener('webkitfullscreenchange',function(){if(!isFS())wipeAndClose()});
+  window.addEventListener('pagehide',function(){img.removeAttribute('src')});
+}
+
+closeBtn.addEventListener('click',function(e){
+  e.stopPropagation();
+  wipeAndClose();
+});
+</script>
+</body>
+</html>
